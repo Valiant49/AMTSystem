@@ -211,13 +211,13 @@
                             Margin="0,0,16,10"
                             VerticalAlignment="Center"
                             Text="Manufacturer:" />
-
-                        <TextBox
-                            x:Name="ManufacturerBox"
+                        <ComboBox
+                            x:Name="ManufacturerComboBox"
                             Grid.Row="5"
                             Grid.Column="1"
                             Margin="0,0,0,10"
-                            TextChanged="FormTextChanged" />
+                            IsEditable="True"
+                            Text="{Binding Manufacturer, UpdateSourceTrigger=PropertyChanged}" />
 
                         <!--  MODEL  -->
                         <TextBlock
@@ -226,12 +226,13 @@
                             Margin="0,0,16,0"
                             VerticalAlignment="Center"
                             Text="Model:" />
-
-                        <TextBox
-                            x:Name="ModelBox"
+                        <ComboBox
+                            x:Name="ModelComboBox"
                             Grid.Row="6"
                             Grid.Column="1"
-                            TextChanged="FormTextChanged" />
+                            DropDownOpened="ModelBox_DropdownOpened"
+                            IsEditable="True"
+                            Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}" />
 
                     </Grid>
                 </ScrollViewer>
