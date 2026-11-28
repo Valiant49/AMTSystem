@@ -20,7 +20,7 @@ public class UserRepository
 
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            SELECT u.id, u.first_name, u.middle_name, u.last_name, u.username, ur.role, u.account_status, t.status, u.created_at, u.updated_at
+            SELECT u.id, u.first_name, u.middle_name, u.last_name, u.username, u.`role` AS role_id, ur.role, u.account_status, t.status, u.created_at, u.updated_at
             FROM users u
             JOIN user_roles ur ON ur.id = u.`role` 
             JOIN account_statuses t ON t.id = u.account_status  
@@ -36,6 +36,7 @@ public class UserRepository
             u.MiddleName = reader.IsDBNull(reader.GetOrdinal("middle_name")) ? null : reader.GetString("middle_name");
             u.LastName = reader.GetString("last_name");
             u.Username = reader.GetString("username");
+            u.RoleId = reader.GetInt32("role_id");
             u.Role = reader.GetString("role");
             u.StatusId = reader.GetInt32("account_status");
             u.Status = reader.GetString("status");
@@ -112,6 +113,32 @@ public class UserRepository
         return list;
     }
 
+    public static void UpdateUser(User user)
+    {
+        using var conn = new MySqlConnection(ConnectionString);
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = """
+        UPDATE users
+        SET first_name = @first_name,
+            middle_name = @middle_name,
+            last_name = @last_name,
+            `role` = @role,
+            account_status = @account_status,
+            updated_at = UTC_TIMESTAMP()
+        WHERE id = @id
+        """;
+
+        cmd.Parameters.AddWithValue("@first_name", user.FirstName);
+        cmd.Parameters.AddWithValue("@middle_name", (object?)user.MiddleName ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@last_name", user.LastName);
+        cmd.Parameters.AddWithValue("@role", user.RoleId);
+        cmd.Parameters.AddWithValue("@account_status", user.StatusId);
+        cmd.Parameters.AddWithValue("@id", user.Id);
+
+        cmd.ExecuteNonQuery();
+    }
     public static bool UsernameExists(string username)
     {
         using var conn = new MySqlConnection(ConnectionString);
