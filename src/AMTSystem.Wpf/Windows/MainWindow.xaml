@@ -109,6 +109,11 @@
                         Tag="EditAsset" />
                     <Button
                         Click="Nav_Click"
+                        Content="All Transactions"
+                        Style="{StaticResource NavButton}"
+                        Tag="AllTransactions" />
+                    <Button
+                        Click="Nav_Click"
                         Content="Issue"
                         Style="{StaticResource NavButton}"
                         Tag="Issue" />

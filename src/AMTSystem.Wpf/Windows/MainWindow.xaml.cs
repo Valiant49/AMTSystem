@@ -5,6 +5,8 @@ using AMTSystem.Core;
 using AMTSystem.Core.Models;
 using AMTSystem.Wpf.Views;
 using AMTSystem.Wpf.Views.AssetMgmt;
+using AMTSystem.Wpf.Views.AssetMgmt.AllTransactions;
+
 //using AMTSystem.Wpf.Views.AssetMgmt.EditAssetView;
 using AMTSystem.Wpf.Views.PersonnelMgmt;
 using AMTSystem.Wpf.Views.PersonnelMgmt.Departments;
@@ -61,6 +63,10 @@ public partial class MainWindow : Window
                 form.SubmitClicked += Register_Submitted;
                 ContentArea.Content = form;
                 setHeaderText("Register Assets");
+                break;
+            case "AllTransactions":
+                ContentArea.Content = new AllTransactions();
+                setHeaderText("All Transactions");
                 break;
             case "Issue":
                 ContentArea.Content = new IssueView();
