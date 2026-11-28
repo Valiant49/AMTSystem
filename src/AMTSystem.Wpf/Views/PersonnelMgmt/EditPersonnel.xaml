@@ -72,7 +72,7 @@
 
                         <DataGridTextColumn
                             Width="*"
-                            Binding="{Binding Name}"
+                            Binding="{Binding FullName}"
                             Header="Full Name" />
 
                         <DataGridTextColumn
@@ -169,7 +169,7 @@
                             Text="Surname:" />
 
                         <TextBox
-                            x:Name="SurnameBox"
+                            x:Name="LastNameBox"
                             Grid.Row="3"
                             Grid.Column="1"
                             Margin="0,0,0,10"
@@ -198,12 +198,14 @@
                             VerticalAlignment="Center"
                             Text="Department:" />
 
-                        <TextBox
-                            x:Name="DepartmentBox"
+                        <ComboBox
+                            x:Name="DepartmentCombo"
                             Grid.Row="5"
                             Grid.Column="1"
                             Margin="0,0,0,10"
-                            TextChanged="FormTextChanged" />
+                            DisplayMemberPath="DepartmentName"
+                            SelectedValuePath="Id"
+                            SelectionChanged="FormSelectionChanged" />
 
                         <!--  EMPLOYEE TYPE  -->
                         <TextBlock
@@ -217,6 +219,7 @@
                             x:Name="EmployeeTypeCombo"
                             Grid.Row="6"
                             Grid.Column="1"
+                            Margin="0,0,0,10"
                             SelectionChanged="FormSelectionChanged">
 
                             <ComboBoxItem Content="Full-Time" />
@@ -236,13 +239,9 @@
                             x:Name="StatusCombo"
                             Grid.Row="7"
                             Grid.Column="1"
-                            SelectionChanged="FormSelectionChanged">
-
-                            <ComboBoxItem Content="Active" />
-                            <ComboBoxItem Content="Inactive" />
-
-                        </ComboBox>
-
+                            DisplayMemberPath="Name"
+                            SelectedValuePath="Id"
+                            SelectionChanged="FormSelectionChanged" />
 
                     </Grid>
                 </ScrollViewer>

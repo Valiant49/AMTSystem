@@ -1,19 +1,19 @@
-﻿using System.Windows;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
 using System.Windows.Controls;
 
 using AMTSystem.Core.Models;
+using AMTSystem.Data.Repositories;
 
 namespace AMTSystem.Wpf.Views.PersonnelMgmt;
-/// <summary>
-/// Interaction logic for EditPersonnel.xaml
-/// </summary>
-
 
 public partial class EditPersonnel : UserControl
 {
-    private readonly List<Personnel> _allPersonnel = new();  // Stores all personnel currently displayed.
-
-    private readonly Personnel? _selectedPersonnel = new();  // Stores the currently selected personnel.
+    private List<Personnel> _allPersonnel = new();
+    private Personnel? _selectedPersonnel;
+    private bool _isLoading = false;
 
     public EditPersonnel()
     {
@@ -22,37 +22,13 @@ public partial class EditPersonnel : UserControl
         Loaded += EditPersonnel_Loaded;
     }
 
-    private void FormTextChanged(object sender, TextChangedEventArgs e)
-    {
-
-    }
-
-    private void FormSelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-
-    }
-
-    //private void EditPersonnel_Loaded(object sender, RoutedEventArgs e)
-    //{
-        //DateModifiedPicker.SelectedDate = DateTime.Today;
-
-        //LoadPersonnel();
-
-        //PersonnelGrid.ItemsSource = _allPersonnel;
-
-        //EditForm.IsEnabled = false;
-        //SaveButton.IsEnabled = false;
-    //}
-   
-    
-
     // ==========================================
     // PAGE LOADING
     // ==========================================
 
     private void EditPersonnel_Loaded(object sender, RoutedEventArgs e)
     {
-        //DateModifiedPicker.SelectedDate = DateTime.Today;
+        LoadLookups();
         LoadPersonnel();
 
         PersonnelGrid.ItemsSource = _allPersonnel;
@@ -61,30 +37,65 @@ public partial class EditPersonnel : UserControl
         SaveButton.IsEnabled = false;
     }
 
+    private void LoadLookups()
+    {
+        try
+        {
+            DepartmentCombo.ItemsSource = PersonnelRepository.GetDepartments();
+            StatusCombo.ItemsSource = PersonnelRepository.GetAccountStatuses();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                "Could not load departments and statuses: " + ex.Message,
+                "Database Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+    }
+
     private void LoadPersonnel()
     {
-        
+        try
+        {
+            _allPersonnel = PersonnelRepository.GetPersonnels();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                "Could not load personnel records: " + ex.Message,
+                "Database Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+
+            _allPersonnel = new List<Personnel>();
+        }
     }
 
     // ==========================================
     // PERSONNEL SEARCH
     // ==========================================
 
-    private void PersonnelSearchBox_TextChanged(object sender,TextChangedEventArgs e)
-        {
-            //string searchText = PersonnelSearchBox.Text.Trim();
+    private void PersonnelSearchBox_TextChanged(
+        object sender,
+        TextChangedEventArgs e)
+    {
+        ApplySearch();
+    }
 
-            //var filteredPersonnel = string.IsNullOrWhiteSpace(searchText)
-            //    ? _allPersonnel
-            //    : _allPersonnel
-            //        .Where(p =>
-            //            Contains(p.EmployeeNo, searchText) ||
-            //            Contains(p.Name, searchText) ||
-            //            Contains(p.Department, searchText))
-            //        .ToList();
+    private void ApplySearch()
+    {
+        string searchText = PersonnelSearchBox.Text.Trim();
 
-            //PersonnelGrid.ItemsSource = filteredPersonnel;
-        }
+        PersonnelGrid.ItemsSource = string.IsNullOrWhiteSpace(searchText)
+            ? _allPersonnel
+            : _allPersonnel
+                .Where(p =>
+                    Contains(p.EmployeeNo, searchText) ||
+                    Contains(p.FullName, searchText) ||
+                    Contains(p.Department, searchText))
+                .ToList();
+    }
 
     private static bool Contains(string? source, string searchText)
     {
@@ -97,57 +108,84 @@ public partial class EditPersonnel : UserControl
     // SELECT PERSONNEL
     // ==========================================
 
-    private void SelectPersonnelButton_Click(object sender, RoutedEventArgs e)
+    private void SelectPersonnelButton_Click(
+        object sender,
+        RoutedEventArgs e)
     {
-        //    if (PersonnelGrid.SelectedItem is not PersonnelRecord personnel)
-        //    {
-        //if (PersonnelGrid.SelectedItem is not PersonnelRecord personnel)
-        //{
-        //    MessageBox.Show(
-        //        "Please select personnel to edit.",
-        //        "No Selection",
-        //        MessageBoxButton.OK,
-        //        MessageBoxImage.Warning);
+        if (PersonnelGrid.SelectedItem is not Personnel personnel)
+        {
+            MessageBox.Show(
+                "Please select personnel to edit.",
+                "No Selection",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
 
-        //    return;
-        //}
+            return;
+        }
 
-        //_selectedPersonnel = personnel;
+        _selectedPersonnel = personnel;
 
-        //LoadFormFromPersonnel(personnel);
-        //    }
+        LoadFormFromPersonnel(personnel);
     }
 
     // ==========================================
     // LOAD PERSONNEL DETAILS INTO FORM
     // ==========================================
 
-    //private void LoadFormFromPersonnel(PersonnelRecord personnel)
-    //{
-    //_isLoading = true;
+    private void LoadFormFromPersonnel(Personnel personnel)
+    {
+        _isLoading = true;
 
-    //EmployeeNoBox.Text = personnel.EmployeeNo;
-    //FirstNameBox.Text = personnel.FirstName;
-    //MiddleNameBox.Text = personnel.MiddleName;
-    //SurnameBox.Text = personnel.Surname;
-    //PositionBox.Text = personnel.Position;
-    //DepartmentBox.Text = personnel.Department;
+        EmployeeNoBox.Text = personnel.EmployeeNo;
+        FirstNameBox.Text = personnel.FirstName;
+        MiddleNameBox.Text = personnel.MiddleName;
+        LastNameBox.Text = personnel.LastName;
 
-    //EmploymentTypeCombo.SelectedIndex =
-    //    EmploymentTypeCombo.Items
-    //        .Cast<ComboBoxItem>()
-    //        .ToList()
-    //        .FindIndex(item =>
-    //            item.Content?.ToString() == personnel.EmployeeType);
+        DepartmentCombo.SelectedValue = personnel.DepartmentId;
+        StatusCombo.SelectedValue = personnel.StatusId;
 
-    //ReviewPersonnelText.Text = personnel.Name;
+        _isLoading = false;
 
-    //_isLoading = false;
+        EditForm.IsEnabled = true;
 
-    //EditForm.IsEnabled = true;
+        RefreshSaveButton();
+    }
 
-    //RefreshReview();
-    //}
+    // ==========================================
+    // DETECT FORM CHANGES
+    // ==========================================
+
+    private void FormTextChanged(
+        object sender,
+        TextChangedEventArgs e)
+    {
+        RefreshSaveButton();
+    }
+
+    private void FormSelectionChanged(
+        object sender,
+        SelectionChangedEventArgs e)
+    {
+        RefreshSaveButton();
+    }
+
+    private void RefreshSaveButton()
+    {
+        if (_isLoading || _selectedPersonnel == null)
+            return;
+
+        int? departmentId = DepartmentCombo.SelectedValue as int?;
+        int? statusId = StatusCombo.SelectedValue as int?;
+
+        bool hasChanges =
+            FirstNameBox.Text.Trim() != _selectedPersonnel.FirstName ||
+            MiddleNameBox.Text.Trim() != (_selectedPersonnel.MiddleName ?? "") ||
+            LastNameBox.Text.Trim() != _selectedPersonnel.LastName ||
+            departmentId != _selectedPersonnel.DepartmentId ||
+            statusId != _selectedPersonnel.StatusId;
+
+        SaveButton.IsEnabled = hasChanges;
+    }
 
     // ==========================================
     // SAVE CHANGES
@@ -158,123 +196,100 @@ public partial class EditPersonnel : UserControl
         if (_selectedPersonnel == null)
             return;
 
-        // Validate required fields.
-        if (string.IsNullOrWhiteSpace(FirstNameBox.Text) ||
-            string.IsNullOrWhiteSpace(SurnameBox.Text))
+        if (DepartmentCombo.SelectedValue is not int departmentId)
         {
-            //if (_isLoading || _selectedPersonnel == null)
-            //    return;
+            MessageBox.Show(
+                "Please select a department.",
+                "Validation Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
 
-            //var changes = new List<FieldChange>();
-
-            //Compare(changes, "First Name",
-            //    _selectedPersonnel.FirstName, FirstNameBox.Text);
-
-            //Compare(changes, "Middle Name",
-            //    _selectedPersonnel.MiddleName, MiddleNameBox.Text);
-
-            //Compare(changes, "Surname",
-            //    _selectedPersonnel.Surname, SurnameBox.Text);
-
-            //Compare(changes, "Position",
-            //    _selectedPersonnel.Position, PositionBox.Text);
-
-            //Compare(changes, "Department",
-            //    _selectedPersonnel.Department, DepartmentBox.Text);
-
-            //string newEmploymentType =
-            //    (EmploymentTypeCombo.SelectedItem as ComboBoxItem)
-            //    ?.Content?.ToString() ?? "";
-
-            //Compare(changes, "Employment Type",
-            //    _selectedPersonnel.EmployeeType, newEmploymentType);
-
-            //ReviewGrid.ItemsSource = changes;
-
-            //ReviewCountText.Text = $"Fields changed: {changes.Count}";
-
-            //SaveButton.IsEnabled = changes.Count > 0;
+            return;
         }
 
-        if (EmployeeTypeCombo.SelectedItem is not ComboBoxItem selectedType)
+        if (StatusCombo.SelectedValue is not int statusId)
         {
-            //oldValue ??= "";
-            //newValue = (newValue ?? "").Trim();
+            MessageBox.Show(
+                "Please select a status.",
+                "Validation Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
 
-            //if (oldValue.Trim() != newValue)
-            //{
-            //    changes.Add(new FieldChange
-            //    {
-            //        Field = field,
-            //        OldValue = oldValue,
-            //        NewValue = newValue
-            //    });
-            //}
+            return;
         }
+
+        // Build the updated record from the form
+        Personnel updated = new Personnel
+        {
+            Id = _selectedPersonnel.Id,
+            EmployeeNo = _selectedPersonnel.EmployeeNo,
+            FirstName = FirstNameBox.Text.Trim(),
+            MiddleName = string.IsNullOrWhiteSpace(MiddleNameBox.Text)
+                ? null
+                : MiddleNameBox.Text.Trim(),
+            LastName = LastNameBox.Text.Trim(),
+            DepartmentId = departmentId,
+            StatusId = statusId
+        };
+
+        // Use the rules already written in the Personnel model
+        List<string> errors = updated.Validate();
+
+        if (errors.Count > 0)
+        {
+            MessageBox.Show(
+                string.Join(Environment.NewLine, errors),
+                "Validation Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+
+            return;
+        }
+
+        try
+        {
+            PersonnelRepository.UpdatePersonnel(updated);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                "Could not save changes: " + ex.Message,
+                "Database Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+
+            return;
+        }
+
+        // Reload from the database so the list shows the new values
+        int savedId = updated.Id;
+
+        LoadPersonnel();
+        ApplySearch();
+
+        _selectedPersonnel = _allPersonnel.FirstOrDefault(p => p.Id == savedId);
+
+        if (_selectedPersonnel != null)
+            LoadFormFromPersonnel(_selectedPersonnel);
+
+        MessageBox.Show(
+            "Personnel updated successfully.",
+            "Saved",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
     }
 
     // ==========================================
-    // SAVE CHANGES
+    // CANCEL CHANGES
     // ==========================================
 
-    //private void SaveButton_Click(object sender,RoutedEventArgs e)
-    //{
-        //if (_selectedPersonnel == null)
-        //    return;
+    private void CancelButton_Click(
+        object sender,
+        RoutedEventArgs e)
+    {
+        if (_selectedPersonnel == null)
+            return;
 
-        //if (string.IsNullOrWhiteSpace(FirstNameBox.Text) ||
-        //    string.IsNullOrWhiteSpace(SurnameBox.Text))
-        //{
-        //    MessageBox.Show(
-        //        "First name and surname are required.",
-        //        "Validation Error",
-        //        MessageBoxButton.OK,
-        //        MessageBoxImage.Warning);
-
-        //    return;
-        //}
-
-        //if (EmploymentTypeCombo.SelectedItem is not ComboBoxItem selectedType)
-        //{
-        //    MessageBox.Show(
-        //        "Please select an employment type.",
-        //        "Validation Error",
-        //        MessageBoxButton.OK,
-        //        MessageBoxImage.Warning);
-
-        //    return;
-        //}
-
-        //// Apply edited values to the temporary personnel record.
-        //_selectedPersonnel.FirstName = FirstNameBox.Text.Trim();
-        //_selectedPersonnel.MiddleName = MiddleNameBox.Text.Trim();
-        //_selectedPersonnel.Surname = SurnameBox.Text.Trim();
-        //_selectedPersonnel.Position = PositionBox.Text.Trim();
-        //_selectedPersonnel.Department = DepartmentBox.Text.Trim();
-
-        //_selectedPersonnel.EmployeeType =
-        //    selectedType.Content?.ToString() ?? "";
-
-        //PersonnelGrid.Items.Refresh();
-
-        //LoadFormFromPersonnel(_selectedPersonnel);
-
-        //MessageBox.Show(
-        //    "Personnel updated in the current application session.",
-        //    "Success",
-        //    MessageBoxButton.OK,
-        //    MessageBoxImage.Information);
-    //}
-
-    // CANCEL CHANGES
-
-        private void CancelButton_Click(
-            object sender,
-            RoutedEventArgs e)
-        {
-            //if (_selectedPersonnel == null)
-            //    return;
-
-            //LoadFormFromPersonnel(_selectedPersonnel);
-        }
+        LoadFormFromPersonnel(_selectedPersonnel);
+    }
 }

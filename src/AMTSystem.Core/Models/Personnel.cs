@@ -10,6 +10,9 @@ public  class Personnel
     public string FirstName { get; set; }
     public string? MiddleName { get; set; }
     public string LastName { get; set; }
+
+    public string? Position { get; set; }
+    public string? EmployeeType { get; set; }
     public string FullName => string.Join(" ", new [] {FirstName, MiddleName, LastName}
         .Where(s => !string.IsNullOrWhiteSpace(s)
         ));
@@ -42,6 +45,12 @@ public  class Personnel
             errors.Add("Employee number is required.");
 
         return errors;
+    }
+
+    public class AccountStatus
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
     }
 
 
