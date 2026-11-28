@@ -3,10 +3,12 @@ using System.Windows.Controls;
 
 using AMTSystem.Core;
 using AMTSystem.Core.Models;
+using AMTSystem.Wpf.Views;
 using AMTSystem.Wpf.Views.AssetMgmt;
 //using AMTSystem.Wpf.Views.AssetMgmt.EditAssetView;
 using AMTSystem.Wpf.Views.PersonnelMgmt;
 using AMTSystem.Wpf.Views.PersonnelMgmt.Departments;
+using AMTSystem.Wpf.Views.Reports_Analytics;
 using AMTSystem.Wpf.Views.UserMgmt;
 
 namespace AMTSystem.Wpf.Windows;
@@ -43,6 +45,8 @@ public partial class MainWindow : Window
                 ContentArea.Content = new DashboardView();
                 setHeaderText("Dashboard");
                 break;
+
+
             // Asset Management
             case "AllAssets":
                 ContentArea.Content = new AllAssetsView();
@@ -70,6 +74,19 @@ public partial class MainWindow : Window
                 ContentArea.Content = new ReturnView();
                 setHeaderText("Return Assets");
                 break;
+
+
+            // Reports and Analytics
+            case "ActivityReports":
+                ContentArea.Content = new ActivityReports();
+                setHeaderText("Activity Reports");
+                break;
+            case "GenerateDocs":
+                ContentArea.Content = new GenerateDocs();
+                setHeaderText("Generate Documents");
+                break;
+
+
             // Personnel Management
             case "AllPersonnel":
                 AllPersonnel allPersonnel = new AllPersonnel();
@@ -92,6 +109,8 @@ public partial class MainWindow : Window
                 ContentArea.Content = dept_form;
                 setHeaderText("Manage Departments Record");
                 break;
+
+
             // System Users
             case "SystemUsers":
                 AllUsers all_users = new AllUsers();
@@ -112,7 +131,18 @@ public partial class MainWindow : Window
                 ContentArea.Content = manage_users;
                 setHeaderText("Manage Users");
                 break;
-           
+            case "RolesAndPerms":
+                ContentArea.Content = new RolesAndPerms();
+                setHeaderText("Roles and Permissions");
+                break;
+
+
+            case "ActivityLog":
+                ContentArea.Content = new ActivityLogs();
+                setHeaderText("Activty Logs");
+                break;
+
+
         }
     }
 

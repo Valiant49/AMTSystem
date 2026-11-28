@@ -134,7 +134,7 @@
                         Click="Nav_Click"
                         Content="Generate Documents"
                         Style="{StaticResource NavButton}"
-                        Tag="GeneratedDocs" />
+                        Tag="GenerateDocs" />
 
                     <!--  Personnel Management  -->
                     <TextBlock Style="{StaticResource NavHeader}" Text="PERSONNEL INFORMATION" />
@@ -181,12 +181,7 @@
                         Click="Nav_Click"
                         Content="Roles and Permissions"
                         Style="{StaticResource NavButton}"
-                        Tag="Roles" />
-                    <!--<Button
-                        Click="Nav_Click"
-                        Content="Personnel Records"
-                        Style="{StaticResource NavButton}"
-                        Tag="Personnel" />-->
+                        Tag="RolesAndPerms" />
                     <Button
                         Click="Nav_Click"
                         Content="Activity Log"
