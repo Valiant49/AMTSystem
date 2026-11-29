@@ -98,21 +98,19 @@ public partial class AllUsers : UserControl
         if (_isLoading)
             return;
 
-        string nameText = NameSearchBox.Text.Trim();
-        string usernameText = UsernameSearchBox.Text.Trim();
+        string searchText = SearchBox.Text.Trim();
 
         bool filterRole = RoleFilterCombo.SelectedIndex > 0;
         string roleName = (RoleFilterCombo.SelectedItem as User)?.Role ?? "";
+
         int statusId = StatusFilterCombo.SelectedValue as int? ?? 0;
 
         UserGrid.ItemsSource = _allUsers
             .Where(u =>
-                // name search
-                (string.IsNullOrWhiteSpace(nameText) ||
-                    Contains(u.FullName, nameText)) &&
-                // username search
-                (string.IsNullOrWhiteSpace(usernameText) ||
-                    Contains(u.Username, usernameText)) &&
+                // search: name or username
+                (string.IsNullOrWhiteSpace(searchText) ||
+                    Contains(u.FullName, searchText) ||
+                    Contains(u.Username, searchText)) &&
                 // role: the first choice means "All"
                 (!filterRole || u.Role == roleName) &&
                 // status: 0 means "All"
@@ -135,8 +133,7 @@ public partial class AllUsers : UserControl
     {
         _isLoading = true;
 
-        NameSearchBox.Clear();
-        UsernameSearchBox.Clear();
+        SearchBox.Clear();
         RoleFilterCombo.SelectedIndex = 0;
         StatusFilterCombo.SelectedIndex = 0;
 

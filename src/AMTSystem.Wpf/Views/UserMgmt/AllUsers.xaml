@@ -18,27 +18,20 @@
         <!--  SEARCH AND FILTERS  -->
         <Grid Grid.Row="0" Margin="10,10,10,0">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="2*" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!--  NAME SEARCH  -->
+            <!--  SEARCH (NAME OR USERNAME)  -->
             <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                <TextBlock Margin="0,0,0,4" Text="Search Name" />
-                <TextBox x:Name="NameSearchBox" TextChanged="SearchBox_TextChanged" />
-            </StackPanel>
-
-            <!--  USERNAME SEARCH  -->
-            <StackPanel Grid.Column="1" Margin="0,0,10,0">
-                <TextBlock Margin="0,0,0,4" Text="Search Username" />
-                <TextBox x:Name="UsernameSearchBox" TextChanged="SearchBox_TextChanged" />
+                <TextBlock Margin="0,0,0,4" Text="Search (name or username)" />
+                <TextBox x:Name="SearchBox" TextChanged="SearchBox_TextChanged" />
             </StackPanel>
 
             <!--  ROLE FILTER  -->
-            <StackPanel Grid.Column="2" Margin="0,0,10,0">
+            <StackPanel Grid.Column="1" Margin="0,0,10,0">
                 <TextBlock Margin="0,0,0,4" Text="Role" />
                 <ComboBox
                     x:Name="RoleFilterCombo"
@@ -48,7 +41,7 @@
             </StackPanel>
 
             <!--  STATUS FILTER  -->
-            <StackPanel Grid.Column="3" Margin="0,0,10,0">
+            <StackPanel Grid.Column="2" Margin="0,0,10,0">
                 <TextBlock Margin="0,0,0,4" Text="Status" />
                 <ComboBox
                     x:Name="StatusFilterCombo"
@@ -59,7 +52,7 @@
 
             <!--  RESET  -->
             <Button
-                Grid.Column="4"
+                Grid.Column="3"
                 Padding="20,4"
                 VerticalAlignment="Bottom"
                 Click="ResetButton_Click"
