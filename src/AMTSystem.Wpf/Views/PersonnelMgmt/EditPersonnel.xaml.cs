@@ -7,6 +7,8 @@ using System.Windows.Controls;
 using AMTSystem.Core.Models;
 using AMTSystem.Data.Repositories;
 
+using static AMTSystem.Core.Models.Personnel;
+
 namespace AMTSystem.Wpf.Views.PersonnelMgmt;
 
 public partial class EditPersonnel : UserControl
@@ -58,7 +60,9 @@ public partial class EditPersonnel : UserControl
     {
         try
         {
-            _allPersonnel = PersonnelRepository.GetPersonnels();
+            _allPersonnel = PersonnelRepository.GetPersonnels()
+     .Where(p => !string.Equals(p.Status, "Archived", StringComparison.OrdinalIgnoreCase))
+     .ToList();
         }
         catch (Exception ex)
         {
@@ -147,6 +151,8 @@ public partial class EditPersonnel : UserControl
         _isLoading = false;
 
         EditForm.IsEnabled = true;
+        ArchiveButton.IsEnabled = !string.Equals(
+            personnel.Status, "Archived", StringComparison.OrdinalIgnoreCase);
 
         RefreshSaveButton();
     }
@@ -271,6 +277,8 @@ public partial class EditPersonnel : UserControl
 
         if (_selectedPersonnel != null)
             LoadFormFromPersonnel(_selectedPersonnel);
+        else
+            ClearForm();
 
         MessageBox.Show(
             "Personnel updated successfully.",
@@ -279,6 +287,104 @@ public partial class EditPersonnel : UserControl
             MessageBoxImage.Information);
     }
 
+    // ==========================================
+    // CLEAR THE FORM
+    // ==========================================
+
+    private void ClearForm()
+    {
+        _isLoading = true;
+
+        _selectedPersonnel = null;
+
+        EmployeeNoBox.Clear();
+        FirstNameBox.Clear();
+        MiddleNameBox.Clear();
+        LastNameBox.Clear();
+        PositionBox.Clear();
+        DepartmentCombo.SelectedIndex = -1;
+        EmployeeTypeCombo.SelectedIndex = -1;
+        StatusCombo.SelectedIndex = -1;
+
+        EditForm.IsEnabled = false;
+        SaveButton.IsEnabled = false;
+        ArchiveButton.IsEnabled = false;
+
+        _isLoading = false;
+    }
+
+    // ==========================================
+    // ARCHIVE PERSONNEL
+    // ==========================================
+
+    private void ArchiveButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedPersonnel == null)
+            return;
+
+        // Find the "Archived" status from the list loaded from the database
+        AccountStatus? archivedStatus =
+            (StatusCombo.ItemsSource as IEnumerable<AccountStatus>)
+            ?.FirstOrDefault(s =>
+                s.Name.Equals("Archived", StringComparison.OrdinalIgnoreCase));
+
+        if (archivedStatus == null)
+        {
+            MessageBox.Show(
+                "There is no 'Archived' status in the database.",
+                "Missing Status",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+
+            return;
+        }
+
+        MessageBoxResult confirm = MessageBox.Show(
+            $"Archive {_selectedPersonnel.FullName}?",
+            "Confirm Archive",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (confirm != MessageBoxResult.Yes)
+            return;
+
+        // Use the saved record, so unsaved edits on the form are not included
+        Personnel updated = new Personnel
+        {
+            Id = _selectedPersonnel.Id,
+            EmployeeNo = _selectedPersonnel.EmployeeNo,
+            FirstName = _selectedPersonnel.FirstName,
+            MiddleName = _selectedPersonnel.MiddleName,
+            LastName = _selectedPersonnel.LastName,
+            DepartmentId = _selectedPersonnel.DepartmentId,
+            StatusId = archivedStatus.Id
+        };
+
+        try
+        {
+            PersonnelRepository.UpdatePersonnel(updated);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                "Could not archive personnel: " + ex.Message,
+                "Database Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+
+            return;
+        }
+
+        LoadPersonnel();
+        ApplySearch();
+        ClearForm();
+
+        MessageBox.Show(
+            "Personnel archived successfully.",
+            "Archived",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+    }
     // ==========================================
     // CANCEL CHANGES
     // ==========================================

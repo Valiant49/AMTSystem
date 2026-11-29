@@ -95,6 +95,7 @@
                     <TextBlock Text="Select personnel on the left to edit their details" />
                 </StackPanel>
 
+
                 <ScrollViewer Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
 
                     <Grid x:Name="EditForm" IsEnabled="False">
@@ -105,6 +106,7 @@
                         </Grid.ColumnDefinitions>
 
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
@@ -243,6 +245,18 @@
                             SelectedValuePath="Id"
                             SelectionChanged="FormSelectionChanged" />
 
+                        <!--  ARCHIVE  -->
+                        <Button
+                            x:Name="ArchiveButton"
+                            Grid.Row="8"
+                            Grid.Column="1"
+                            Margin="0,10,0,0"
+                            Padding="20,4"
+                            HorizontalAlignment="Right"
+                            Click="ArchiveButton_Click"
+                            Content="Archive"
+                            IsEnabled="False" />
+
                     </Grid>
                 </ScrollViewer>
             </DockPanel>
@@ -273,6 +287,8 @@
                 DockPanel.Dock="Right" />
 
         </DockPanel>
+
+
 
     </Grid>
 </UserControl>
