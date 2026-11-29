@@ -209,31 +209,35 @@
                         DockPanel.Dock="Top"
                         Style="{StaticResource CardTitle}"
                         Text="Quick Actions" />
-                    <StackPanel>
+                    <!--<StackPanel>
                         <Button
                             x:Name="BtnAddAsset"
                             Margin="0,0,0,6"
                             Padding="6"
-                            Click="BtnAddAsset_Click"
-                            Content="Register Asset" />
+                            Click="BtnRedirect_Click"
+                            Content="Register Asset"
+                            Tag="BtnAddAsset" />
                         <Button
                             x:Name="BtnIssue"
                             Margin="0,0,0,6"
                             Padding="6"
-                            Click="BtnIssue_Click"
-                            Content="Issue Asset" />
+                            Click="BtnRedirect_Click"
+                            Content="Issue Asset"
+                            Tag="BtnIssue" />
                         <Button
                             x:Name="BtnLend"
                             Margin="0,0,0,6"
                             Padding="6"
-                            Click="BtnLend_Click"
-                            Content="Lend Asset" />
+                            Click="BtnRedirect_Click"
+                            Content="Lend Asset"
+                            Tag="BtnLend" />
                         <Button
                             x:Name="BtnReturn"
                             Padding="6"
-                            Click="BtnReturn_Click"
-                            Content="Return Asset" />
-                    </StackPanel>
+                            Click="BtnRedirect_Click"
+                            Content="Return Asset"
+                            Tag="BtnReturn" />
+                    </StackPanel>-->
                 </DockPanel>
             </Border>
 
