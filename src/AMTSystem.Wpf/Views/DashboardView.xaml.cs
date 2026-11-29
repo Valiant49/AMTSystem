@@ -26,4 +26,23 @@ public partial class DashboardView : UserControl
         InitializeComponent();
     }
 
+    private void BtnAddAsset_Click(object sender, RoutedEventArgs e)
+    {
+
+    }
+
+    private void BtnIssue_Click(object sender, RoutedEventArgs e)
+    {
+
+    }
+
+    private void BtnLend_Click(object sender, RoutedEventArgs e)
+    {
+
+    }
+
+    private void BtnReturn_Click(object sender, RoutedEventArgs e)
+    {
+
+    }
 }
