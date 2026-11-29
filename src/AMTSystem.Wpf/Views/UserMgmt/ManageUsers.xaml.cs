@@ -63,7 +63,9 @@ public partial class ManageUsers : UserControl
     {
         try
         {
-            _allUsers = UserRepository.GetUsers();
+            _allUsers = UserRepository.GetUsers()
+    .Where(u => !string.Equals(u.Status, "Archived", StringComparison.OrdinalIgnoreCase))
+    .ToList();
         }
         catch (Exception ex)
         {
@@ -148,6 +150,9 @@ public partial class ManageUsers : UserControl
         _isLoading = false;
 
         EditForm.IsEnabled = true;
+
+        ArchiveButton.IsEnabled = !string.Equals(
+            user.Status, "Archived", StringComparison.OrdinalIgnoreCase);
 
         RefreshSaveButton();
     }
@@ -268,10 +273,122 @@ public partial class ManageUsers : UserControl
 
         if (_selectedUser != null)
             LoadFormFromUser(_selectedUser);
+        else
+            ClearForm();
 
         MessageBox.Show(
             "User updated successfully.",
             "Saved",
+            MessageBoxButton.OK,
+            MessageBoxImage.Information);
+    }
+
+    // ==========================================
+    // CLEAR THE FORM
+    // ==========================================
+
+    private void ClearForm()
+    {
+        _isLoading = true;
+
+        _selectedUser = null;
+
+        FirstNameBox.Clear();
+        MiddleNameBox.Clear();
+        LastNameBox.Clear();
+        UsernameBox.Clear();
+        RoleCombo.SelectedIndex = -1;
+        StatusCombo.SelectedIndex = -1;
+
+        EditForm.IsEnabled = false;
+        SaveButton.IsEnabled = false;
+        ArchiveButton.IsEnabled = false;
+
+        _isLoading = false;
+    }
+
+    // ==========================================
+    // ARCHIVE USER
+    // ==========================================
+
+    private void ArchiveButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_selectedUser == null)
+            return;
+
+        // Find the "Archived" status from the list loaded from the database
+        User? archivedStatus =
+            (StatusCombo.ItemsSource as IEnumerable<User>)
+            ?.FirstOrDefault(s =>
+                string.Equals(s.Status, "Archived", StringComparison.OrdinalIgnoreCase));
+
+        if (archivedStatus == null)
+        {
+            MessageBox.Show(
+                "There is no 'Archived' status in the database.",
+                "Missing Status",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+
+            return;
+        }
+
+        MessageBoxResult confirm = MessageBox.Show(
+            $"Archive {_selectedUser.FullName}?",
+            "Confirm Archive",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (confirm != MessageBoxResult.Yes)
+            return;
+
+        // Use the saved record, so unsaved edits on the form are not included
+        User updated = new User
+        {
+            Id = _selectedUser.Id,
+            Username = _selectedUser.Username,
+            FirstName = _selectedUser.FirstName,
+            MiddleName = _selectedUser.MiddleName,
+            LastName = _selectedUser.LastName,
+            RoleId = _selectedUser.RoleId,
+            StatusId = archivedStatus.Id
+        };
+
+        List<string> errors = updated.Validate();
+
+        if (errors.Count > 0)
+        {
+            MessageBox.Show(
+                string.Join(Environment.NewLine, errors),
+                "Validation Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+
+            return;
+        }
+
+        try
+        {
+            UserRepository.UpdateUser(updated);
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(
+                "Could not archive user: " + ex.Message,
+                "Database Error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+
+            return;
+        }
+
+        LoadUsers();
+        ApplySearch();
+        ClearForm();
+
+        MessageBox.Show(
+            "User archived successfully.",
+            "Archived",
             MessageBoxButton.OK,
             MessageBoxImage.Information);
     }
