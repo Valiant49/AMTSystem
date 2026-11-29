@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Text;
 
+using AmtSystem.Core.Models;
+
 using AMTSystem.Core;
 
 using AMTSystem.Core.Exceptions;
@@ -288,4 +290,75 @@ public class AssetTransactionRepository : IAssetTransactionRepository
             throw;
         }
     }
+
+    public async Task<List<TransactionRecord>> GetAllTransactionRecordsAsync()
+    {
+        var list = new List<TransactionRecord>();
+
+        const string sql = @"
+        WITH RECURSIVE cat_path AS (
+            SELECT id, category AS full_path
+            FROM asset_categories
+            WHERE parent_category_id IS NULL
+            UNION ALL
+            SELECT c.id, CONCAT(cp.full_path, ' > ', c.category)
+            FROM asset_categories c
+            JOIN cat_path cp ON c.parent_category_id = cp.id
+        )
+        SELECT t.id AS transaction_id,
+               t.batch_id,
+               t.transaction_type,
+               t.returned_at,
+               t.remarks,
+               b.transaction_date AS batch_date,
+               a.tag, a.serial_number, a.model,
+               cp.full_path AS category_name,
+               c1.`condition` AS condition_out,
+               c2.`condition` AS condition_in,
+               CONCAT(p.first_name, ' ', p.last_name) AS personnel_name,
+               p.employee_no,
+               CONCAT(u.first_name, ' ', u.last_name) AS issued_by
+        FROM asset_transactions t
+        JOIN asset_transactions_batches b ON b.id = t.batch_id
+        JOIN assets a      ON a.id = t.asset_id
+        JOIN personnels p  ON p.id = b.personnel_id
+        JOIN users u       ON u.id = b.user_id
+        LEFT JOIN cat_path cp ON cp.id = a.category_id
+        LEFT JOIN asset_conditions c1 ON c1.id = t.asset_condition_at_transaction
+        LEFT JOIN asset_conditions c2 ON c2.id = t.asset_condition_at_return
+        ORDER BY b.id DESC, a.tag;";
+
+        await using var conn = new MySqlConnection(ConnectionString);
+        await conn.OpenAsync();
+        await using var cmd = new MySqlCommand(sql, conn);
+        await using var r = await cmd.ExecuteReaderAsync();
+
+        string Str(string col) => r.IsDBNull(r.GetOrdinal(col)) ? "" : r.GetString(col);
+
+        while (await r.ReadAsync())
+        {
+            int retOrd = r.GetOrdinal("returned_at");
+            list.Add(new TransactionRecord
+            {
+                TransactionId = r.GetInt32("transaction_id"),
+                BatchId = r.GetInt32("batch_id"),
+                BatchDate = r.GetDateTime("batch_date"),
+                TransactionType = Str("transaction_type"),
+                ReturnedAt = r.IsDBNull(retOrd) ? null : r.GetDateTime(retOrd),
+                Remarks = Str("remarks"),
+                Tag = Str("tag"),
+                SerialNumber = Str("serial_number"),
+                Model = Str("model"),
+                Category_String = Str("category_name"),
+                ConditionOut = Str("condition_out"),
+                ConditionIn = Str("condition_in"),
+                PersonnelName = Str("personnel_name"),
+                EmployeeNo = Str("employee_no"),
+                IssuedBy = Str("issued_by")
+            });
+        }
+
+        return list;
+    }
+
 }

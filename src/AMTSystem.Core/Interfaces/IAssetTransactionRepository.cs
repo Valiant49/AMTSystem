@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Text;
 
+using AmtSystem.Core.Models;
+
 using AMTSystem.Core.Models;
 using AMTSystem.Core.Requests;
 
@@ -23,4 +25,6 @@ public interface IAssetTransactionRepository
     Task<List<HeldItem>> GetOpenItemsByPersonnelAsync(int personnelId);
 
     Task ReturnAsync(ReturnAssetsRequest request);
+
+    Task<List<TransactionRecord>> GetAllTransactionRecordsAsync();
 }
