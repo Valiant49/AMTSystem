@@ -26,4 +26,8 @@ public partial class DashboardView : UserControl
         InitializeComponent();
     }
 
+    //private void BtnRedirect_Click(object sender, RoutedEventArgs e)
+    //{
+        
+    //}
 }
