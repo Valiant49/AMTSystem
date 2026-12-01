@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 28, 2026 at 01:17 PM
+-- Generation Time: Nov 29, 2026 at 03:10 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.6.0
 
@@ -104,6 +104,7 @@ CREATE TABLE `asset_transactions` (
   `transaction_date` timestamp NOT NULL DEFAULT current_timestamp(),
   `remarks` text DEFAULT NULL,
   `transaction_type` enum('Lent','Issued') NOT NULL,
+  `estimated_return_date` datetime DEFAULT NULL,
   `returned_at` timestamp NULL DEFAULT NULL,
   `asset_condition_at_transaction` int(11) NOT NULL,
   `asset_condition_at_return` int(11) DEFAULT NULL,
