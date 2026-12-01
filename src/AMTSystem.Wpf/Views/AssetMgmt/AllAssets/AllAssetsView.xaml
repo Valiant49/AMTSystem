@@ -18,35 +18,35 @@
             IsReadOnly="True">
             <DataGrid.Columns>
                 <DataGridTextColumn
-                    Width="Auto"
+                    Width="*"
                     Binding="{Binding Name}"
                     Header="Name" />
                 <DataGridTextColumn
-                    Width="Auto"
+                    Width="*"
                     Binding="{Binding Tag}"
                     Header="Tag" />
                 <DataGridTextColumn
-                    Width="Auto"
+                    Width="*"
                     Binding="{Binding SerialNumber}"
                     Header="Serial No." />
                 <DataGridTextColumn
-                    Width="Auto"
+                    Width="*"
                     Binding="{Binding Status_String}"
                     Header="Status" />
                 <DataGridTextColumn
-                    Width="Auto"
+                    Width="*"
                     Binding="{Binding Category_String}"
                     Header="Category" />
                 <DataGridTextColumn
-                    Width="Auto"
+                    Width="*"
                     Binding="{Binding Condition_String}"
                     Header="Condition" />
                 <DataGridTextColumn
-                    Width="Auto"
+                    Width="*"
                     Binding="{Binding Manufacturer}"
                     Header="Manufacturer" />
                 <DataGridTextColumn
-                    Width="Auto"
+                    Width="*"
                     Binding="{Binding Model}"
                     Header="Model" />
                 <DataGridTextColumn
