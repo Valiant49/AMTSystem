@@ -40,6 +40,27 @@ public class PersonnelRepository
         return list;
     }
 
+    public static List<AccountStatus> GetAccountStatuses()
+    {
+        List<AccountStatus> list = new List<AccountStatus>();
+
+        using var conn = new MySqlConnection(ConnectionString);
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT id, status FROM account_statuses ORDER BY id";
+
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            AccountStatus s = new AccountStatus();
+            s.Id = reader.GetInt32("id");
+            s.Name = reader.GetString("status");
+            list.Add(s);
+        }
+
+        return list;
+    }
     public static void ArchiveDepartment(int id)
     {
         using var conn = new MySqlConnection(ConnectionString);
