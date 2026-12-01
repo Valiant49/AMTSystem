@@ -7,6 +7,8 @@ using AMTSystem.Core.Models;
 
 using MySqlConnector;
 
+using static AMTSystem.Core.Models.Personnel;
+
 namespace AMTSystem.Data.Repositories;
 
 public class PersonnelRepository
@@ -172,6 +174,60 @@ public class PersonnelRepository
 
         cmd.ExecuteNonQuery();
     }
+
+
+    public static void UpdatePersonnel(Personnel personnel)
+    {
+        using var conn = new MySqlConnection(ConnectionString);
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+
+        cmd.CommandText = """
+        UPDATE personnels
+        SET first_name = @first_name,
+            middle_name = @middle_name,
+            last_name = @last_name,
+            department = @department,
+            account_status = @account_status
+        WHERE id = @id
+        """;
+
+        cmd.Parameters.AddWithValue("@first_name", personnel.FirstName);
+        cmd.Parameters.AddWithValue(
+            "@middle_name",
+            (object?)personnel.MiddleName ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@last_name", personnel.LastName);
+        cmd.Parameters.AddWithValue("@department", personnel.DepartmentId);
+        cmd.Parameters.AddWithValue("@account_status", personnel.StatusId);
+        cmd.Parameters.AddWithValue("@id", personnel.Id);
+
+        cmd.ExecuteNonQuery();
+    }
+
+
+    public static List<AccountStatus> GetAccountStatuses()
+    {
+        List<AccountStatus> list = new List<AccountStatus>();
+
+        using var conn = new MySqlConnection(ConnectionString);
+        conn.Open();
+
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT id, status FROM account_statuses ORDER BY id";
+
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            AccountStatus s = new AccountStatus();
+            s.Id = reader.GetInt32("id");
+            s.Name = reader.GetString("status");
+            list.Add(s);
+        }
+
+        return list;
+    }
+
 
 
 }

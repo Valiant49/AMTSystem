@@ -72,7 +72,7 @@
 
                         <DataGridTextColumn
                             Width="*"
-                            Binding="{Binding Name}"
+                            Binding="{Binding FullName}"
                             Header="Full Name" />
 
                         <DataGridTextColumn
@@ -95,6 +95,7 @@
                     <TextBlock Text="Select personnel on the left to edit their details" />
                 </StackPanel>
 
+
                 <ScrollViewer Margin="0,10,0,0" VerticalScrollBarVisibility="Auto">
 
                     <Grid x:Name="EditForm" IsEnabled="False">
@@ -105,6 +106,7 @@
                         </Grid.ColumnDefinitions>
 
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
@@ -169,7 +171,7 @@
                             Text="Surname:" />
 
                         <TextBox
-                            x:Name="SurnameBox"
+                            x:Name="LastNameBox"
                             Grid.Row="3"
                             Grid.Column="1"
                             Margin="0,0,0,10"
@@ -198,12 +200,14 @@
                             VerticalAlignment="Center"
                             Text="Department:" />
 
-                        <TextBox
-                            x:Name="DepartmentBox"
+                        <ComboBox
+                            x:Name="DepartmentCombo"
                             Grid.Row="5"
                             Grid.Column="1"
                             Margin="0,0,0,10"
-                            TextChanged="FormTextChanged" />
+                            DisplayMemberPath="DepartmentName"
+                            SelectedValuePath="Id"
+                            SelectionChanged="FormSelectionChanged" />
 
                         <!--  EMPLOYEE TYPE  -->
                         <TextBlock
@@ -217,6 +221,7 @@
                             x:Name="EmployeeTypeCombo"
                             Grid.Row="6"
                             Grid.Column="1"
+                            Margin="0,0,0,10"
                             SelectionChanged="FormSelectionChanged">
 
                             <ComboBoxItem Content="Full-Time" />
@@ -236,13 +241,21 @@
                             x:Name="StatusCombo"
                             Grid.Row="7"
                             Grid.Column="1"
-                            SelectionChanged="FormSelectionChanged">
+                            DisplayMemberPath="Name"
+                            SelectedValuePath="Id"
+                            SelectionChanged="FormSelectionChanged" />
 
-                            <ComboBoxItem Content="Active" />
-                            <ComboBoxItem Content="Inactive" />
-
-                        </ComboBox>
-
+                        <!--  ARCHIVE  -->
+                        <Button
+                            x:Name="ArchiveButton"
+                            Grid.Row="8"
+                            Grid.Column="1"
+                            Margin="0,10,0,0"
+                            Padding="20,4"
+                            HorizontalAlignment="Right"
+                            Click="ArchiveButton_Click"
+                            Content="Archive"
+                            IsEnabled="False" />
 
                     </Grid>
                 </ScrollViewer>
@@ -274,6 +287,8 @@
                 DockPanel.Dock="Right" />
 
         </DockPanel>
+
+
 
     </Grid>
 </UserControl>
