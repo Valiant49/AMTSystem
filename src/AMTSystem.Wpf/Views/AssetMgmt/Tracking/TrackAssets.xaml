@@ -1,0 +1,56 @@
+﻿<UserControl
+    x:Class="AMTSystem.Wpf.Views.AssetMgmt.Tracking.TrackAssets"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="clr-namespace:AMTSystem.Wpf.Views.AssetMgmt.Tracking"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    d:DesignHeight="450"
+    d:DesignWidth="800"
+    mc:Ignorable="d">
+    <DockPanel Margin="12">
+        <!--<StackPanel Margin="0,0,0,10" DockPanel.Dock="Top">
+            <TextBlock
+                FontSize="18"
+                FontWeight="SemiBold"
+                Text="Live Asset Tracking" />
+            <TextBlock Margin="0,4,0,0" Text="{Binding BrokerStatus}" />
+            <TextBlock Margin="0,2,0,0" Text="{Binding NodesText}" />
+        </StackPanel>-->
+
+        <DataGrid
+            AutoGenerateColumns="False"
+            CanUserAddRows="False"
+            GridLinesVisibility="Horizontal"
+            HeadersVisibility="Column"
+            IsReadOnly="True"
+            ItemsSource="{Binding Tags}">
+            <DataGrid.Columns>
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding AssetName}"
+                    Header="Asset" />
+                <DataGridTextColumn
+                    Width="70"
+                    Binding="{Binding TagId}"
+                    Header="Tag" />
+                <DataGridTextColumn
+                    Width="130"
+                    Binding="{Binding Room}"
+                    Header="Current room" />
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding Status}"
+                    Header="Status" />
+                <DataGridTextColumn
+                    Width="90"
+                    Binding="{Binding LastSeen}"
+                    Header="Last seen" />
+                <DataGridTextColumn
+                    Width="*"
+                    Binding="{Binding Signals}"
+                    Header="Signal per node (smoothed)" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

@@ -117,7 +117,7 @@
                     DockPanel.Dock="Top"
                     Style="{StaticResource CardTitle}"
                     Text="Asset Status Overview" />
-                <oxy:PlotView x:Name="StatusPlot" />
+                <!--<oxy:PlotView x:Name="StatusPlot" />-->
             </DockPanel>
         </Border>
 

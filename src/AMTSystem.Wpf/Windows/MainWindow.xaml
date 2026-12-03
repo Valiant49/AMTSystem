@@ -127,6 +127,11 @@
                         Content="Return"
                         Style="{StaticResource NavButton}"
                         Tag="Return" />
+                    <Button
+                        Click="Nav_Click"
+                        Content="Track Assets"
+                        Style="{StaticResource NavButton}"
+                        Tag="TrackAssets" />
 
                     <!--  Report and Analytics  -->
                     <TextBlock Style="{StaticResource NavHeader}" Text="REPORT &amp; ANALYTICS" />

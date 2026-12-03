@@ -6,6 +6,8 @@ using AMTSystem.Core.Models;
 using AMTSystem.Wpf.Views;
 using AMTSystem.Wpf.Views.AssetMgmt;
 using AMTSystem.Wpf.Views.AssetMgmt.AllTransactions;
+using AMTSystem.Wpf.Views.AssetMgmt.Tracking;
+
 
 //using AMTSystem.Wpf.Views.AssetMgmt.EditAssetView;
 using AMTSystem.Wpf.Views.PersonnelMgmt;
@@ -79,6 +81,10 @@ public partial class MainWindow : Window
             case "Return":
                 ContentArea.Content = new ReturnView();
                 setHeaderText("Return Assets");
+                break;
+            case "TrackAssets":
+                ContentArea.Content = new TrackAssets();
+                setHeaderText("Track Asset Location");
                 break;
 
 
